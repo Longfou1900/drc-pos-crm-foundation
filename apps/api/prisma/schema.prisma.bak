@@ -1,0 +1,227 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+
+enum UserStatus { PENDING_VERIFICATION ACTIVE SUSPENDED BANNED DEACTIVATED }
+enum AccessRequestStatus { PENDING APPROVED REJECTED }
+enum TokenPurpose { EMAIL_VERIFY PASSWORD_RESET }
+enum MovementType { RECEIPT SALE RETURN ADJUSTMENT TRANSFER_OUT TRANSFER_IN }
+
+// ---------- Identity ----------
+model User {
+  id             String     @id @default(uuid()) @db.Uuid
+  email          String     @unique
+  passwordHash   String     @map("password_hash")
+  fullName       String     @map("full_name")
+  status         UserStatus @default(PENDING_VERIFICATION)
+  suspendedUntil DateTime?  @map("suspended_until") @db.Timestamptz
+  failedLogins   Int        @default(0) @map("failed_logins")
+  lockedUntil    DateTime?  @map("locked_until") @db.Timestamptz
+  mfaSecretEnc   String?    @map("mfa_secret_enc")
+  language       String     @default("en")
+  theme          String     @default("system")
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+  roles          UserRole[]
+  sessions       Session[]
+  tokens         AuthToken[]
+  @@map("users")
+}
+
+model Session {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  familyId    String    @map("family_id") @db.Uuid
+  refreshHash String    @unique @map("refresh_hash")
+  ip          String?
+  userAgent   String?   @map("user_agent")
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@index([familyId])
+  @@map("sessions")
+}
+
+model AuthToken {
+  id        String       @id @default(uuid()) @db.Uuid
+  userId    String       @map("user_id") @db.Uuid
+  purpose   TokenPurpose
+  tokenHash String       @unique @map("token_hash")
+  expiresAt DateTime     @map("expires_at") @db.Timestamptz
+  usedAt    DateTime?    @map("used_at") @db.Timestamptz
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("auth_tokens")
+}
+
+model LoginAttempt {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String
+  ip        String?
+  success   Boolean
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  @@index([email, createdAt])
+  @@map("login_attempts")
+}
+
+// ---------- RBAC ----------
+model Role {
+  id          String           @id @default(uuid()) @db.Uuid
+  name        String           @unique
+  rank        Int
+  isSystem    Boolean          @default(false) @map("is_system")
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  permissions RolePermission[]
+  users       UserRole[]
+  @@map("roles")
+}
+
+model Permission {
+  id    String           @id @default(uuid()) @db.Uuid
+  code  String           @unique
+  roles RolePermission[]
+  @@map("permissions")
+}
+
+model UserRole {
+  userId    String    @map("user_id") @db.Uuid
+  roleId    String    @map("role_id") @db.Uuid
+  expiresAt DateTime? @map("expires_at") @db.Timestamptz
+  grantedBy String?   @map("granted_by") @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      Role      @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  roleId       String     @map("role_id") @db.Uuid
+  permissionId String     @map("permission_id") @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model AccessRequest {
+  id           String              @id @default(uuid()) @db.Uuid
+  requesterId  String              @map("requester_id") @db.Uuid
+  roleId       String              @map("role_id") @db.Uuid
+  justification String?
+  status       AccessRequestStatus @default(PENDING)
+  decidedBy    String?             @map("decided_by") @db.Uuid
+  decisionNote String?             @map("decision_note")
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  decidedAt    DateTime?           @map("decided_at") @db.Timestamptz
+  @@index([status])
+  @@map("access_requests")
+}
+
+// ---------- Audit ----------
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String?  @map("actor_id") @db.Uuid
+  action    String
+  module    String
+  recordId  String?  @map("record_id")
+  oldValue  Json?    @map("old_value")
+  newValue  Json?    @map("new_value")
+  ip        String?
+  requestId String?  @map("request_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  @@index([module, recordId])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}
+
+// ---------- Catalog and stock (Sprint 3-4 base) ----------
+model Category {
+  id       String     @id @default(uuid()) @db.Uuid
+  parentId String?    @map("parent_id") @db.Uuid
+  nameEn   String     @map("name_en")
+  nameKm   String     @map("name_km")
+  slug     String     @unique
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryTree")
+  products Product[]
+  @@map("categories")
+}
+
+model Brand {
+  id       String    @id @default(uuid()) @db.Uuid
+  name     String    @unique
+  products Product[]
+  @@map("brands")
+}
+
+model Product {
+  id             String           @id @default(uuid()) @db.Uuid
+  categoryId     String           @map("category_id") @db.Uuid
+  brandId        String?          @map("brand_id") @db.Uuid
+  nameEn         String           @map("name_en")
+  nameKm         String           @map("name_km")
+  specs          Json?
+  warrantyMonths Int              @default(0) @map("warranty_months")
+  status         String           @default("active")
+  deletedAt      DateTime?        @map("deleted_at") @db.Timestamptz
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+  category       Category         @relation(fields: [categoryId], references: [id])
+  brand          Brand?           @relation(fields: [brandId], references: [id])
+  variants       ProductVariant[]
+  @@index([categoryId])
+  @@map("products")
+}
+
+model ProductVariant {
+  id           String          @id @default(uuid()) @db.Uuid
+  productId    String          @map("product_id") @db.Uuid
+  sku          String          @unique
+  barcode      String?         @unique
+  attributes   Json?
+  price        Decimal         @db.Decimal(14, 2)
+  currency     String          @default("USD")
+  serialTracked Boolean        @default(false) @map("serial_tracked")
+  product      Product         @relation(fields: [productId], references: [id])
+  stockLevels  StockLevel[]
+  movements    StockMovement[]
+  @@map("product_variants")
+}
+
+model Warehouse {
+  id        String          @id @default(uuid()) @db.Uuid
+  code      String          @unique
+  name      String
+  levels    StockLevel[]
+  movements StockMovement[]
+  @@map("warehouses")
+}
+
+model StockLevel {
+  warehouseId  String         @map("warehouse_id") @db.Uuid
+  variantId    String         @map("variant_id") @db.Uuid
+  onHand       Int            @default(0) @map("on_hand")
+  reserved     Int            @default(0)
+  reorderPoint Int            @default(0) @map("reorder_point")
+  warehouse    Warehouse      @relation(fields: [warehouseId], references: [id])
+  variant      ProductVariant @relation(fields: [variantId], references: [id])
+  @@id([warehouseId, variantId])
+  @@map("stock_levels")
+}
+
+model StockMovement {
+  id          String         @id @default(uuid()) @db.Uuid
+  warehouseId String         @map("warehouse_id") @db.Uuid
+  variantId   String         @map("variant_id") @db.Uuid
+  qty         Int
+  type        MovementType
+  refType     String?        @map("ref_type")
+  refId       String?        @map("ref_id")
+  actorId     String?        @map("actor_id") @db.Uuid
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  warehouse   Warehouse      @relation(fields: [warehouseId], references: [id])
+  variant     ProductVariant @relation(fields: [variantId], references: [id])
+  @@index([variantId, warehouseId, createdAt])
+  @@map("stock_movements")
+}

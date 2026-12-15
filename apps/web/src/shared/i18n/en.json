@@ -1,0 +1,37 @@
+{
+  "brand": "DRC Technology",
+  "nav": { "shop": "Shop", "track": "Track order", "cart": "Cart", "signIn": "Sign in", "signOut": "Sign out", "register": "Create account", "backOffice": "Back office" },
+  "theme": { "light": "Light", "dark": "Dark", "system": "System" },
+  "home": {
+    "heroTitle": "Find the right device, compare it, get it delivered.",
+    "heroSub": "Phones, laptops and accessories with full specifications and warranty.",
+    "searchPlaceholder": "Search phones, laptops, accessories",
+    "categories": "Shop by category", "featured": "Featured devices", "inStock": "In stock", "outOfStock": "Out of stock"
+  },
+  "product": { "specs": "Specifications", "warranty": "Warranty", "months": "{{n}} months", "addToCart": "Add to cart", "compare": "Compare", "compared": "Added to compare" },
+  "compare": { "title": "Compare devices", "empty": "Pick up to three devices to compare them side by side.", "remove": "Remove" },
+  "cart": {
+    "title": "Your cart", "empty": "Your cart is empty. Browse devices and add what you need.", "subtotal": "Subtotal", "tax": "Tax (10%)", "total": "Total",
+    "checkout": "Continue to checkout", "step1": "Cart", "step2": "Delivery", "step3": "Payment", "placeOrder": "Place order",
+    "name": "Full name", "phone": "Phone number", "address": "Delivery address", "payKhqr": "Bakong KHQR", "payTransfer": "Bank transfer (upload proof)", "payCod": "Cash on delivery",
+    "backendNote": "Checkout is a demo until the Orders and Payments modules are built."
+  },
+  "track": {
+    "title": "Track your order", "placeholder": "Enter tracking code", "find": "Track", "notFound": "No order found for that code. Check the code and try again.",
+    "preparing": "Preparing", "packed": "Packed", "dispatched": "Dispatched", "inTransit": "In transit", "out": "Out for delivery", "delivered": "Delivered"
+  },
+  "auth": {
+    "email": "Email", "password": "Password", "fullName": "Full name", "login": "Sign in", "registerBtn": "Create account",
+    "noAccount": "No account?", "haveAccount": "Already registered?", "invalid": "Email or password is incorrect.",
+    "registered": "Account created. Check your email to verify it, then sign in.", "passwordMin": "Use at least 10 characters.", "emailInvalid": "Enter a valid email address.", "nameMin": "Enter your name."
+  },
+  "admin": {
+    "dashboard": "Dashboard", "pos": "Point of sale", "roles": "Roles and permissions", "audit": "Audit log", "customers": "Customers", "inventory": "Inventory",
+    "todaySales": "Today's sales", "orders": "Orders", "lowStock": "Low-stock items", "openShifts": "Open shifts",
+    "scan": "Scan barcode or search SKU", "currentSale": "Current sale", "charge": "Take payment", "clear": "Clear sale", "emptySale": "Scan or tap a product to start a sale.",
+    "noAccess": "You do not have permission to open this page.", "loadError": "Could not load data. Check that the API is running.",
+    "role": "Role", "rank": "Rank", "permissions": "Permissions", "time": "Time", "action": "Action", "module": "Module", "record": "Record", "noLogs": "No activity recorded yet.",
+    "demoData": "Sample data. Live figures arrive with the Orders and Reports modules."
+  },
+  "common": { "loading": "Loading…", "language": "Language", "retry": "Try again" }
+}

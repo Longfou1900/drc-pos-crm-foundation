@@ -1,0 +1,5 @@
+{
+  "name": "drc-pos-crm",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"]
+}
