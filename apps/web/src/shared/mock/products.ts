@@ -2,9 +2,12 @@
 export interface Product {
   id: string; sku: string; category: 'phones' | 'laptops' | 'accessories';
   nameEn: string; nameKm: string; brand: string; price: number; stock: number; warrantyMonths: number;
+  image?: string;
   specs: Record<string, { en: string; km: string; value: string }>;
 }
 const S = (en: string, km: string, value: string) => ({ en, km, value });
+export const PLACEHOLDER_IMAGE = '/images/products/placeholder.png';
+export const productImage = (p: Product) => p.image || PLACEHOLDER_IMAGE;
 
 export const CATEGORIES = [
   { id: 'phones', en: 'Phones', km: 'ទូរស័ព្ទ' },
@@ -14,6 +17,7 @@ export const CATEGORIES = [
 
 export const PRODUCTS: Product[] = [
   { id: 'p1', sku: 'PH-NOVA-256', category: 'phones', nameEn: 'Nova X5 256GB', nameKm: 'Nova X5 256GB', brand: 'Nova', price: 549, stock: 14, warrantyMonths: 12,
+    image: '/images/products/nova_x5.png',
     specs: { display: S('Display', 'អេក្រង់', '6.5" AMOLED, 120 Hz'), chip: S('Chipset', 'ឆ្នាំងដំណើរការ', 'Octa-core 3.0 GHz'), ram: S('Memory', 'អង្គចងចាំ', '8 GB RAM / 256 GB'), camera: S('Main camera', 'កាមេរ៉ាមុខសំខាន់', '50 MP + 12 MP'), battery: S('Battery', 'ថ្ម', '5000 mAh, 67 W') } },
   { id: 'p2', sku: 'PH-ARC-128', category: 'phones', nameEn: 'Arc Lite 128GB', nameKm: 'Arc Lite 128GB', brand: 'Arc', price: 299, stock: 0, warrantyMonths: 12,
     specs: { display: S('Display', 'អេក្រង់', '6.1" LCD, 90 Hz'), chip: S('Chipset', 'ឆ្នាំងដំណើរការ', 'Octa-core 2.4 GHz'), ram: S('Memory', 'អង្គចងចាំ', '6 GB RAM / 128 GB'), camera: S('Main camera', 'កាមេរ៉ាមុខសំខាន់', '48 MP'), battery: S('Battery', 'ថ្ម', '4500 mAh, 33 W') } },

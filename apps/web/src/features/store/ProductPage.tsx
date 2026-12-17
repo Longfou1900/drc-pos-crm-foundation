@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { money } from '../../shared/i18n';
-import { PRODUCTS, productName } from '../../shared/mock/products';
+import { PLACEHOLDER_IMAGE, PRODUCTS, productImage, productName } from '../../shared/mock/products';
 import { EmptyState } from '../../shared/ui/controls';
 import { useCart } from './cart-store';
 
@@ -12,11 +12,20 @@ export function ProductPage() {
   const p = PRODUCTS.find(x => x.id === id);
   if (!p) return <EmptyState text="Product not found." />;
   const km = i18n.language === 'km';
+  const name = productName(p, i18n.language);
 
   return (
     <div className="grid items-start gap-6 md:grid-cols-2 lg:gap-12">
-      <div className="card flex aspect-[4/3] items-center justify-center bg-surface text-4xl font-extrabold text-line sm:aspect-square sm:text-5xl">
-        {p.brand}
+      <div className="card flex aspect-[4/3] items-center justify-center overflow-hidden bg-white p-6 sm:aspect-square">
+        <img
+          src={productImage(p)}
+          alt={name}
+          onError={e => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = PLACEHOLDER_IMAGE;
+          }}
+          className="h-full w-full object-contain"
+        />
       </div>
 
       <div>
