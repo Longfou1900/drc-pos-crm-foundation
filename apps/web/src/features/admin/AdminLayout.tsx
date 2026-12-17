@@ -1,6 +1,7 @@
-import { ClipboardList, LayoutDashboard, LogOut, ShieldCheck, ShoppingBag, Store } from 'lucide-react';
+import { ClipboardList, LayoutDashboard, LogOut, Menu, ShieldCheck, ShoppingBag, Store, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { LanguageSwitch, ThemeSwitch } from '../../shared/ui/controls';
 import { useAuth } from '../auth/auth-store';
 
@@ -16,28 +17,118 @@ const MENU = [
 export function AdminLayout() {
   const { t } = useTranslation();
   const { user, can, logout } = useAuth();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname]);
+
+  const navItems = (
+    <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-4">
+      {MENU.filter(m => can(m.perm)).map(m => (
+        <NavLink
+          key={m.to}
+          to={m.to}
+          end={'end' in m}
+          className={({ isActive }) =>
+            `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+              isActive ? 'bg-brand text-brand-ink shadow-sm' : 'text-muted hover:bg-bg hover:text-ink'
+            }`
+          }
+        >
+          <m.icon size={18} />
+          <span>{t(`admin.${m.key}`)}</span>
+        </NavLink>
+      ))}
+    </nav>
+  );
+
+  const sidebarFooter = (
+    <div className="border-t border-line p-3">
+      <Link
+        to="/"
+        className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-bg hover:text-ink"
+      >
+        <Store size={18} />
+        <span>{t('nav.shop')}</span>
+      </Link>
+    </div>
+  );
+
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
-      <aside className="border-b border-line bg-surface md:w-60 md:border-b-0 md:border-r">
-        <div className="flex items-center justify-between p-4 md:block">
-          <Link to="/admin" className="text-lg font-extrabold">DRC<span className="text-brand"> POS</span></Link>
-          <p className="hidden text-xs text-muted md:mt-1 md:block">{user?.fullName} · {user?.roles.join(', ')}</p>
+    <div className="flex min-h-screen bg-bg">
+      {/* Desktop sticky full-height sidebar */}
+      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-line lg:bg-surface">
+        <div className="border-b border-line px-5 py-4">
+          <Link to="/admin" className="text-lg font-extrabold tracking-tight">
+            DRC<span className="text-brand"> POS</span>
+          </Link>
+          <div className="mt-2 truncate text-xs font-medium text-ink">{user?.fullName}</div>
+          <div className="truncate text-[11px] text-muted">{user?.roles.join(', ')}</div>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-col md:px-3">
-          {MENU.filter(m => can(m.perm)).map(m => (
-            <NavLink key={m.to} to={m.to} end={'end' in m} className={({ isActive }) => `flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium ${isActive ? 'bg-brand text-brand-ink' : 'text-muted hover:bg-bg hover:text-ink'}`}>
-              <m.icon size={16} />{t(`admin.${m.key}`)}
-            </NavLink>
-          ))}
-          <Link to="/" className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted hover:bg-bg"><Store size={16} />{t('nav.shop')}</Link>
-        </nav>
+        {navItems}
+        {sidebarFooter}
       </aside>
-      <div className="flex-1">
-        <header className="flex items-center justify-end gap-2 border-b border-line bg-surface px-4 py-2.5">
-          <LanguageSwitch /><ThemeSwitch />
-          <button className="btn-ghost" onClick={logout} aria-label={t('nav.signOut')}><LogOut size={15} /></button>
+
+      {/* Mobile & Tablet slide-over sidebar */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true">
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setSidebarOpen(false)} />
+          <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-line bg-surface shadow-xl">
+            <div className="flex items-start justify-between border-b border-line px-5 py-4">
+              <div className="min-w-0">
+                <Link to="/admin" className="text-lg font-extrabold tracking-tight">
+                  DRC<span className="text-brand"> POS</span>
+                </Link>
+                <div className="mt-1 truncate text-xs font-medium text-ink">{user?.fullName}</div>
+                <div className="truncate text-[11px] text-muted">{user?.roles.join(', ')}</div>
+              </div>
+              <button
+                type="button"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line hover:bg-bg"
+                onClick={() => setSidebarOpen(false)}
+                aria-label={t('common.close')}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            {navItems}
+            {sidebarFooter}
+          </aside>
+        </div>
+      )}
+
+      {/* Main content area */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur sm:h-16 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface text-ink hover:bg-bg lg:hidden"
+              onClick={() => setSidebarOpen(true)}
+              aria-label={t('common.menu')}
+            >
+              <Menu size={20} />
+            </button>
+            <Link to="/admin" className="text-base font-extrabold tracking-tight lg:hidden">
+              DRC<span className="text-brand"> POS</span>
+            </Link>
+          </div>
+
+          <div className="ml-auto flex items-center gap-2">
+            <LanguageSwitch />
+            <ThemeSwitch />
+            <button className="btn-ghost px-3" onClick={logout} aria-label={t('nav.signOut')} title={t('nav.signOut')}>
+              <LogOut size={16} />
+              <span className="hidden sm:inline">{t('nav.signOut')}</span>
+            </button>
+          </div>
         </header>
-        <main className="p-4 md:p-6"><Outlet /></main>
+
+        <main className="mx-auto w-full max-w-[1600px] flex-1 p-4 sm:p-6 lg:p-8">
+          <Outlet />
+        </main>
       </div>
     </div>
   );

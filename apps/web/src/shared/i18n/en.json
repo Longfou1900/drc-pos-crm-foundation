@@ -33,5 +33,5 @@
     "role": "Role", "rank": "Rank", "permissions": "Permissions", "time": "Time", "action": "Action", "module": "Module", "record": "Record", "noLogs": "No activity recorded yet.",
     "demoData": "Sample data. Live figures arrive with the Orders and Reports modules."
   },
-  "common": { "loading": "Loading…", "language": "Language", "retry": "Try again" }
+  "common": { "loading": "Loading…", "language": "Language", "retry": "Try again", "menu": "Menu", "close": "Close", "theme": "Theme" }
 }

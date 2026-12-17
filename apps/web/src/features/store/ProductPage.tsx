@@ -12,25 +12,47 @@ export function ProductPage() {
   const p = PRODUCTS.find(x => x.id === id);
   if (!p) return <EmptyState text="Product not found." />;
   const km = i18n.language === 'km';
+
   return (
-    <div className="grid gap-8 md:grid-cols-2">
-      <div className="flex aspect-square items-center justify-center rounded-xl bg-surface card text-5xl font-extrabold text-line">{p.brand}</div>
+    <div className="grid items-start gap-6 md:grid-cols-2 lg:gap-12">
+      <div className="card flex aspect-[4/3] items-center justify-center bg-surface text-4xl font-extrabold text-line sm:aspect-square sm:text-5xl">
+        {p.brand}
+      </div>
+
       <div>
         <p className="text-sm text-muted">{p.brand} · {p.sku}</p>
-        <h1 className="mt-1 text-2xl font-extrabold">{productName(p, i18n.language)}</h1>
+        <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">{productName(p, i18n.language)}</h1>
         <p className="mt-3 text-3xl font-bold text-amber">{money(p.price, i18n.language)}</p>
-        <p className={`mt-1 text-sm font-medium ${p.stock > 0 ? 'text-ok' : 'text-danger'}`}>{p.stock > 0 ? t('home.inStock') : t('home.outOfStock')}</p>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <button className="btn-primary" disabled={p.stock === 0} onClick={() => add(p.id)}>{t('product.addToCart')}</button>
-          <button className="btn-ghost" aria-pressed={compare.includes(p.id)} onClick={() => toggleCompare(p.id)}>{t('product.compare')}{compare.includes(p.id) ? ' ✓' : ''}</button>
-          <Link to="/cart" className="btn-ghost">{t('nav.cart')}</Link>
+        <p className={`mt-1 text-sm font-medium ${p.stock > 0 ? 'text-ok' : 'text-danger'}`}>
+          {p.stock > 0 ? t('home.inStock') : t('home.outOfStock')}
+        </p>
+
+        <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+          <button className="btn-primary w-full sm:w-auto" disabled={p.stock === 0} onClick={() => add(p.id)}>
+            {t('product.addToCart')}
+          </button>
+          <button
+            className="btn-ghost w-full sm:w-auto"
+            aria-pressed={compare.includes(p.id)}
+            onClick={() => toggleCompare(p.id)}
+          >
+            {t('product.compare')}{compare.includes(p.id) ? ' ✓' : ''}
+          </button>
+          <Link to="/cart" className="btn-ghost w-full sm:w-auto">{t('nav.cart')}</Link>
         </div>
-        <h2 className="mb-2 mt-8 font-bold">{t('product.specs')}</h2>
+
+        <h2 className="mb-3 mt-8 text-lg font-bold">{t('product.specs')}</h2>
         <dl className="card divide-y divide-line text-sm">
           {Object.values(p.specs).map(s => (
-            <div key={s.en} className="grid grid-cols-[9rem_1fr] gap-3 px-4 py-2.5"><dt className="text-muted">{km ? s.km : s.en}</dt><dd>{s.value}</dd></div>
+            <div key={s.en} className="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[10rem_1fr] sm:gap-4">
+              <dt className="text-muted">{km ? s.km : s.en}</dt>
+              <dd className="font-medium">{s.value}</dd>
+            </div>
           ))}
-          <div className="grid grid-cols-[9rem_1fr] gap-3 px-4 py-2.5"><dt className="text-muted">{t('product.warranty')}</dt><dd>{t('product.months', { n: p.warrantyMonths })}</dd></div>
+          <div className="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[10rem_1fr] sm:gap-4">
+            <dt className="text-muted">{t('product.warranty')}</dt>
+            <dd className="font-medium">{t('product.months', { n: p.warrantyMonths })}</dd>
+          </div>
         </dl>
       </div>
     </div>

@@ -12,17 +12,24 @@
   --line: 40 52 77; --brand: 96 145 255; --brand-ink: 8 14 28; --amber: 245 177 60;
   --ok: 72 200 130; --danger: 255 110 115;
 }
-html { color-scheme: light; }
+html { color-scheme: light; scroll-behavior: smooth; }
 html.dark { color-scheme: dark; }
-body { @apply bg-bg text-ink font-sans antialiased; }
+body { @apply bg-bg text-ink font-sans antialiased overflow-x-clip; }
 :lang(km) body, html[lang='km'] body { line-height: 1.7; }
 :focus-visible { outline: 2px solid rgb(var(--brand)); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
 
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50; }
+  .container-page { @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50 min-h-[40px]; }
   .btn-primary { @apply btn bg-brand text-brand-ink hover:opacity-90; }
   .btn-ghost { @apply btn border border-line bg-surface hover:bg-bg; }
-  .input { @apply w-full rounded-md border border-line bg-surface px-3 py-2 text-sm placeholder:text-muted; }
-  .card { @apply rounded-lg border border-line bg-surface; }
+  .input { @apply w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm placeholder:text-muted min-h-[40px]; }
+  .card { @apply rounded-xl border border-line bg-surface shadow-sm; }
 }
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+}
+
