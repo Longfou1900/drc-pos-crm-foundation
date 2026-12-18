@@ -1,35 +1,32 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { money } from '../../shared/i18n';
-import { PLACEHOLDER_IMAGE, Product, productImage, productName } from '../../shared/mock/products';
+import { Product, productName } from '../../shared/mock/products';
 import { useCart } from './cart-store';
 
 export function ProductCard({ p }: { p: Product }) {
   const { t, i18n } = useTranslation();
   const add = useCart(s => s.add);
-  const name = productName(p, i18n.language);
-
   return (
     <article className="card flex flex-col p-4 transition-colors hover:border-brand/50">
       <Link
         to={`/product/${p.id}`}
-        className="mb-3 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-white p-3"
+        className="mb-3 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-white"
       >
         <img
-          src={productImage(p)}
-          alt={name}
+          src={p.imageUrl}
+          alt={p.nameEn}
+          className="h-full w-full object-contain p-2"
           loading="lazy"
-          onError={e => {
-            e.currentTarget.onerror = null;
-            e.currentTarget.src = PLACEHOLDER_IMAGE;
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
           }}
-          className="h-full w-full object-contain"
         />
       </Link>
       <p className="text-xs text-muted">{p.brand}</p>
       <h3 className="mt-0.5 font-semibold leading-snug">
         <Link to={`/product/${p.id}`} className="hover:text-brand">
-          {name}
+          {productName(p, i18n.language)}
         </Link>
       </h3>
       <p className={`mt-1 text-xs font-medium ${p.stock > 0 ? 'text-ok' : 'text-danger'}`}>

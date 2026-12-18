@@ -1,94 +1,169 @@
-# DRC Technology — POS + CRM System
+# DRC POS & CRM
 
-Web-based Sales and Customer Relationship Management system (POS, CRM, inventory, purchasing,
-online store, payments and delivery) for DRC Technology. Fourth-year university project, 4-member team, Agile.
+An integrated Point of Sale (POS) and Customer Relationship Management (CRM) system designed to manage sales, products, inventory, customers, warehouses, and business operations.
 
-> **Status:** Backend foundation (Sprints 0–2) and the frontend shell (storefront, back office, i18n, themes) are implemented. Business modules follow the roadmap.
+## Technology Stack
 
-## Tech stack
-| Layer | Technology |
+| Component | Technology |
 |---|---|
-| Frontend | React, TypeScript, Vite, Tailwind CSS, TanStack Query, Zustand, React Hook Form + Zod, react-i18next |
-| Backend | NestJS, REST, OpenAPI (Swagger), class-validator |
-| Database | PostgreSQL 16 with Prisma |
-| Security | Argon2id, JWT access token + rotating refresh cookie, RBAC with ranks, Helmet, rate limiting |
-| Infra | Docker Compose (local), GitHub Actions (planned) |
+| Frontend | React + Vite |
+| Backend | NestJS |
+| Database | PostgreSQL |
+| ORM | Prisma |
+| Runtime | Node.js |
+| Containerization | Docker |
 
-## Repository structure
-```
+## Project Structure
+
+```text
 drc-pos-crm/
-├─ apps/
-│  └─ api/            NestJS backend (prisma/, src/common, src/modules/{auth,rbac,audit})
-├─ infra/             docker-compose.yml
-├─ packages/          shared contracts (planned)
-├─ docs/              SRS, architecture, database, API, testing (planned)
-├─ .gitignore
-└─ README.md
+├── apps/
+│   ├── api/                 # NestJS backend
+│   └── web/                 # React + Vite frontend
+├── docker-compose.yml       # Docker services
+├── package.json             # Root dependencies
+├── README.md                # Project overview
+└── SETUP.md                 # Installation instructions
 ```
 
-## Prerequisites
-Node.js 20+, Docker Desktop, Git.
+## Main Features
 
-## Getting started
+- Point of Sale (POS)
+- Customer Relationship Management (CRM)
+- Product management
+- Inventory management
+- Warehouse management
+- User and role management
+- Permission management
+- Sales management
+
+Note: Feature availability depends on the current implementation.
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js (LTS)
+- npm
+- Docker Engine
+- Docker Compose
+- Git
+
+### Installation
+
+Clone the repository:
+
 ```bash
-# 1. Database
-docker compose -f infra/docker-compose.yml up -d
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd drc-pos-crm
+```
 
-# 2. API setup
-cd apps/api
-cp .env.example .env        # set JWT_ACCESS_SECRET (32+ chars) and SEED_SUPERADMIN_PASSWORD
+Install dependencies:
+
+```bash
 npm install
+```
 
-# 3. Tables, constraints, seed data
+Configure environment variables:
+
+```bash
+cp apps/api/.env.example apps/api/.env
+```
+
+Configure the database credentials and other required settings in `apps/api/.env`.
+
+Start PostgreSQL:
+
+```bash
+docker compose up -d db
+```
+
+Initialize the database from `apps/api`:
+
+```bash
+cd apps/api
+
+npx prisma generate
 npx prisma migrate dev --name init
-docker exec -i $(docker ps -qf name=db) psql -U drc -d drc_pos < prisma/sql/001_constraints_and_append_only.sql
-npx prisma db seed
 
-# 4. Run
+docker compose exec -T db psql -U drc -d drc_pos < prisma/sql/001_constraints_and_append_only.sql
+
+npx prisma db seed
+```
+
+If the database is already migrated, do not create another initial migration unnecessarily. Use the existing migration workflow.
+
+### Run Backend
+
+From `apps/api`:
+
+```bash
 npm run start:dev
 ```
 
-## Run the frontend
+### Run Frontend
+
+From `apps/web`:
+
 ```bash
-cd apps/web
-npm install
-npm run dev        # http://localhost:5173
+npm run dev
 ```
-Sign in with the seeded Super Admin to open the back office at `/admin`. The storefront, cart, POS and dashboard use sample data until the Catalog, Orders and Reports APIs exist; roles and audit pages use the real API.
 
-- API base URL: `http://localhost:3000/api/v1`
-- Swagger docs: `http://localhost:3000/docs`
-- Email verification and reset tokens print to the terminal until the notification module is built.
+Open the local Vite URL shown in the terminal, normally:
+##web
+```text
+http://localhost:5173
+```
+##api-backend
+```text
+http://localhost:3000/docs
+```
 
-## Environment variables (`apps/api/.env`)
-| Variable | Purpose |
-|---|---|
-| `DATABASE_URL` | PostgreSQL connection string |
-| `JWT_ACCESS_SECRET` | Access-token signing secret (32+ characters) |
-| `ACCESS_TTL` | Access-token lifetime (default `15m`) |
-| `REFRESH_TTL_DAYS` | Refresh-token lifetime in days |
-| `WEB_ORIGIN` | Allowed frontend origin (CORS and CSRF origin check) |
-| `COOKIE_SECURE` | `true` in production (HTTPS) |
-| `SEED_SUPERADMIN_EMAIL` / `SEED_SUPERADMIN_PASSWORD` | First Super Admin created by the seed |
+## Documentation
 
-## Implemented so far
-- Registration, email verification, login, logout, password reset
-- Rotating refresh tokens with reuse detection, account lockout, rate limiting
-- Configurable roles and permissions with rank rules; access-request approval workflow
-- Account suspend / ban / deactivate (sessions revoked)
-- Audit logging in the same transaction as changes; append-only audit table
+See [SETUP.md](SETUP.md) for complete installation, database configuration, migration, seeding, troubleshooting, and development instructions.
 
-## Roadmap
-1. Catalog and inventory, suppliers, purchasing
-2. POS, payments, cashier shifts
-3. React app shell (login, Khmer/English, light/dark)
-4. Storefront, checkout, KHQR payment
-5. Returns/refunds, reports, delivery, notifications
+## Environment Variables
 
-## Git workflow
-- `main` is protected; work on short-lived branches: `feat/42-short-summary`
-- Commits follow Conventional Commits, e.g. `feat(auth): add refresh rotation`
-- Every pull request links an issue, passes CI and gets one approval (two for money, permissions or schema changes)
+Environment files must remain private.
 
-## Security notes
-Never commit `.env` files or secrets. Authorization is enforced on the server for every request; the UI only hides what a user cannot use.
+- `apps/api/.env.example` — Example configuration.
+- `apps/api/.env` — Local configuration (do not commit).
+
+## Database
+
+The application uses PostgreSQL with Prisma ORM.
+
+Database initialization includes:
+
+1. Prisma migrations.
+2. Additional SQL constraints.
+3. Initial seed data.
+
+## Security
+
+- Keep credentials and secrets private.
+- Do not commit environment files.
+- Use secure authentication and authorization.
+- Use HTTPS in production.
+- Back up production data.
+
+## Development
+
+Check project changes:
+
+```bash
+git status
+```
+
+Commit changes:
+
+```bash
+git add .
+git commit -m "Update project documentation"
+git push
+```
+
+---
+
+**DRC POS & CRM**
